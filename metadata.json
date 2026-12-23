@@ -1,0 +1,6 @@
+{
+  "name": "Care Connect AI",
+  "description": "Smart Healthcare Management System for patients and doctors with role-based dashboards, vital tracking, family contacts, emergency readiness, reports, and a Gemini-powered AI Health Assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

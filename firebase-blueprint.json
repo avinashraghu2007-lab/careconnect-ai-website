@@ -1,0 +1,313 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "User Account",
+      "description": "Core user role, identity, notification, and privacy preferences",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["patient", "doctor"] },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "onboardingComplete": { "type": "boolean" },
+        "notifyThresholdAlerts": { "type": "boolean" },
+        "notifyAppointments": { "type": "boolean" },
+        "notifyFamilyLog": { "type": "boolean" },
+        "shareVitalsWithAI": { "type": "boolean" },
+        "defaultDoctorVisibility": { "type": "string", "enum": ["consent_only", "directory_hidden"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "fullName", "email", "onboardingComplete", "notifyThresholdAlerts", "notifyAppointments", "notifyFamilyLog", "shareVitalsWithAI", "defaultDoctorVisibility", "createdAt", "updatedAt"]
+    },
+    "PatientProfile": {
+      "title": "Patient Profile",
+      "description": "Private patient registration and medical history profile",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "age": { "type": "number" },
+        "dateOfBirth": { "type": "string", "maxLength": 20 },
+        "gender": { "type": "string", "enum": ["Male", "Female", "Other", "Prefer not to say"] },
+        "phone": { "type": "string", "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 160 },
+        "address": { "type": "string", "maxLength": 300 },
+        "bloodGroup": { "type": "string", "enum": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-", "Unknown"] },
+        "existingConditions": { "type": "string", "maxLength": 1000 },
+        "currentProblem": { "type": "string", "maxLength": 1000 },
+        "symptoms": { "type": "string", "maxLength": 1000 },
+        "familyDetails": { "type": "string", "maxLength": 1000 },
+        "emergencyContactName": { "type": "string", "maxLength": 120 },
+        "emergencyContactPhone": { "type": "string", "maxLength": 30 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "age", "dateOfBirth", "gender", "phone", "email", "address", "bloodGroup", "existingConditions", "currentProblem", "symptoms", "familyDetails", "emergencyContactName", "emergencyContactPhone", "createdAt", "updatedAt"]
+    },
+    "DoctorPublic": {
+      "title": "Doctor Public Directory",
+      "description": "Public non-PII doctor directory record for patient discovery",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "gender": { "type": "string", "enum": ["Male", "Female", "Other", "Prefer not to say"] },
+        "qualification": { "type": "string", "maxLength": 160 },
+        "university": { "type": "string", "maxLength": 200 },
+        "specialization": { "type": "string", "maxLength": 120 },
+        "hospital": { "type": "string", "maxLength": 200 },
+        "yearsExperience": { "type": "number" },
+        "availability": { "type": "string", "maxLength": 200 },
+        "acceptingPatients": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "gender", "qualification", "university", "specialization", "hospital", "yearsExperience", "availability", "acceptingPatients", "createdAt", "updatedAt"]
+    },
+    "DoctorPrivate": {
+      "title": "Doctor Private Contact",
+      "description": "Owner-only PII for a registered doctor",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 160 },
+        "address": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "phone", "email", "address", "createdAt", "updatedAt"]
+    },
+    "AccessGrant": {
+      "title": "Doctor-Patient Access Grant",
+      "description": "Explicit patient consent controlling which doctors can view a patient's records",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doctorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientName": { "type": "string", "maxLength": 120 },
+        "doctorName": { "type": "string", "maxLength": 120 },
+        "doctorSpecialization": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["pending", "approved", "declined", "revoked"] },
+        "reason": { "type": "string", "maxLength": 400 },
+        "requestedBy": { "type": "string", "enum": ["patient", "doctor"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["patientId", "doctorId", "patientName", "doctorName", "doctorSpecialization", "status", "reason", "requestedBy", "createdAt", "updatedAt"]
+    },
+    "FamilyMember": {
+      "title": "Family Member",
+      "description": "Owner-only family member and emergency contact record",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "age": { "type": "number" },
+        "relationship": { "type": "string", "maxLength": 60 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "emergencyContact": { "type": "string", "maxLength": 160 },
+        "isPrimaryEmergency": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "age", "relationship", "phone", "emergencyContact", "isPrimaryEmergency", "notes", "createdAt", "updatedAt"]
+    },
+    "HealthReading": {
+      "title": "Health Reading",
+      "description": "Manually logged vital signs entry",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recordedAt": { "type": "string", "maxLength": 40 },
+        "source": { "type": "string", "enum": ["manual"] },
+        "systolic": { "type": "number" },
+        "diastolic": { "type": "number" },
+        "heartRate": { "type": "number" },
+        "temperatureF": { "type": "number" },
+        "spo2": { "type": "number" },
+        "bloodSugar": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 500 },
+        "hasWarning": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "recordedAt", "source", "systolic", "diastolic", "heartRate", "temperatureF", "spo2", "bloodSugar", "notes", "hasWarning", "createdAt", "updatedAt"]
+    },
+    "HealthAlert": {
+      "title": "Health Alert",
+      "description": "Health, emergency, notification, or family contact log alert",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["health", "emergency", "notification", "family"] },
+        "severity": { "type": "string", "enum": ["info", "warning", "critical"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["active", "acknowledged", "resolved"] },
+        "source": { "type": "string", "enum": ["manual", "vital_threshold", "doctor_advisory", "emergency_drill", "emergency_sos"] },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "category", "severity", "title", "message", "status", "source", "createdBy", "createdAt", "updatedAt"]
+    },
+    "MedicalReport": {
+      "title": "Medical Report",
+      "description": "Structured medical report summary or clinical note",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "reportType": { "type": "string", "enum": ["lab_summary", "prescription", "clinical_note", "imaging_summary", "health_history"] },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "recordedDate": { "type": "string", "maxLength": 30 },
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "authorRole": { "type": "string", "enum": ["patient", "doctor"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "reportType", "summary", "recordedDate", "authorId", "authorName", "authorRole", "createdAt", "updatedAt"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Scheduled consultation between patient and doctor",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doctorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientName": { "type": "string", "maxLength": 120 },
+        "doctorName": { "type": "string", "maxLength": 120 },
+        "doctorSpecialization": { "type": "string", "maxLength": 120 },
+        "date": { "type": "string", "maxLength": 20 },
+        "time": { "type": "string", "maxLength": 20 },
+        "mode": { "type": "string", "enum": ["in_person", "video", "phone"] },
+        "reason": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "completed", "cancelled"] },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["patientId", "doctorId", "patientName", "doctorName", "doctorSpecialization", "date", "time", "mode", "reason", "status", "notes", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "AI Chat Message",
+      "description": "Private conversation turn with the AI Health Assistant",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "content": { "type": "string", "minLength": 1, "maxLength": 8000 },
+        "emergencyFlag": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "role", "content", "emergencyFlag", "createdAt", "updatedAt"]
+    },
+    "EmergencyAlertRequest": {
+      "title": "Emergency SOS Alert Request",
+      "description": "Authenticated patient emergency request with medical context, location, status tracking, and delivery audit",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "patientPhone": { "type": "string", "maxLength": 30 },
+        "patientEmail": { "type": "string", "maxLength": 160 },
+        "bloodGroup": { "type": "string", "enum": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-", "Unknown"] },
+        "existingConditions": { "type": "string", "maxLength": 1000 },
+        "currentProblem": { "type": "string", "maxLength": 1000 },
+        "emergencyContactName": { "type": "string", "maxLength": 120 },
+        "emergencyContactPhone": { "type": "string", "maxLength": 30 },
+        "emergencyType": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "locationSource": { "type": "string", "enum": ["gps", "manual"] },
+        "latitude": { "type": ["number", "null"] },
+        "longitude": { "type": ["number", "null"] },
+        "locationAccuracyM": { "type": ["number", "null"] },
+        "manualLocation": { "type": "string", "maxLength": 400 },
+        "triggeredAtIso": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "status": { "type": "string", "enum": ["pending", "acknowledged", "in_progress", "resolved"] },
+        "notificationChannelStatus": { "type": "string", "enum": ["pending_dispatch", "in_app_only", "sent", "failed"] },
+        "notificationDetails": { "type": "string", "maxLength": 400 },
+        "respondedBy": { "type": "string", "maxLength": 128 },
+        "respondedByName": { "type": "string", "maxLength": 120 },
+        "responderNote": { "type": "string", "maxLength": 600 },
+        "acknowledgedAtIso": { "type": "string", "maxLength": 40 },
+        "resolvedAtIso": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["patientId", "patientName", "patientPhone", "patientEmail", "bloodGroup", "existingConditions", "currentProblem", "emergencyContactName", "emergencyContactPhone", "emergencyType", "notes", "locationSource", "latitude", "longitude", "locationAccuracyM", "manualLocation", "triggeredAtIso", "status", "notificationChannelStatus", "notificationDetails", "respondedBy", "respondedByName", "responderNote", "acknowledgedAtIso", "resolvedAtIso", "createdAt", "updatedAt"]
+    },
+    "EmergencyLock": {
+      "title": "Active Emergency Request Lock",
+      "description": "Atomic per-patient lock preventing duplicate simultaneous emergency alerts",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "activeAlertId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["active", "resolved"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "activeAlertId", "status", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "User account role and preferences"
+    },
+    "/patients/{patientId}": {
+      "schema": { "$ref": "#/entities/PatientProfile" },
+      "description": "Patient private clinical profile"
+    },
+    "/doctors_public/{doctorId}": {
+      "schema": { "$ref": "#/entities/DoctorPublic" },
+      "description": "Public doctor directory metadata without PII"
+    },
+    "/doctors_private/{doctorId}": {
+      "schema": { "$ref": "#/entities/DoctorPrivate" },
+      "description": "Private doctor contact details (PII)"
+    },
+    "/access_grants/{grantId}": {
+      "schema": { "$ref": "#/entities/AccessGrant" },
+      "description": "Patient-to-doctor record access consent records"
+    },
+    "/patients/{patientId}/family_members/{memberId}": {
+      "schema": { "$ref": "#/entities/FamilyMember" },
+      "description": "Patient family members and emergency contacts"
+    },
+    "/patients/{patientId}/health_readings/{readingId}": {
+      "schema": { "$ref": "#/entities/HealthReading" },
+      "description": "Manually logged patient health readings"
+    },
+    "/patients/{patientId}/alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/HealthAlert" },
+      "description": "Patient health, emergency, and notification alerts"
+    },
+    "/patients/{patientId}/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/MedicalReport" },
+      "description": "Patient medical reports and clinical notes"
+    },
+    "/patients/{patientId}/emergency_lock/{lockId}": {
+      "schema": { "$ref": "#/entities/EmergencyLock" },
+      "description": "Atomic duplicate-prevention lock for active emergency requests"
+    },
+    "/emergency_alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/EmergencyAlertRequest" },
+      "description": "Live emergency SOS alert records visible to owner and authorized hospital staff"
+    },
+    "/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Scheduled appointments between patients and doctors"
+    },
+    "/users/{userId}/chat_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Private AI Health Assistant messages per user"
+    }
+  }
+}
