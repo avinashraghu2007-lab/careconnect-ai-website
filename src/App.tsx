@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
 import { Loader2, Menu } from 'lucide-react';
-import { auth, googleProvider } from './lib/firebase';
+import { auth, googleProvider, isOfflineFirestoreError } from './lib/firebase';
 import {
   addFamilyMember,
   addHealthReading,
@@ -253,7 +253,17 @@ function CareConnectApp() {
       }
 
       try {
-        const existingAccount = await getUserAccount(user.uid);
+        let existingAccount: UserAccount | null;
+        try {
+          existingAccount = await getUserAccount(user.uid);
+        } catch (firstErr) {
+          if (isOfflineFirestoreError(firstErr)) {
+            await new Promise((resolve) => window.setTimeout(resolve, 1500));
+            existingAccount = await getUserAccount(user.uid);
+          } else {
+            throw firstErr;
+          }
+        }
         if (existingAccount) {
           setAccount(existingAccount);
           setSelectedPortalRole(existingAccount.role);
@@ -269,8 +279,15 @@ function CareConnectApp() {
           setView('auth');
         }
       } catch (err) {
-        console.error('Auth hydration error:', err);
-        setAuthError('Could not load your account profile. Please try signing in again.');
+        if (isOfflineFirestoreError(err)) {
+          console.warn('Auth hydration waiting for Firestore connectivity:', err);
+          setAuthError(
+            'Unable to reach the healthcare database right now. Check your internet connection or VPN/firewall and try signing in again.'
+          );
+        } else {
+          console.error('Auth hydration error:', err);
+          setAuthError('Could not load your account profile. Please try signing in again.');
+        }
         setView('auth');
       } finally {
         setAuthReady(true);

@@ -12,15 +12,25 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // Read Firebase projectId strictly for verifyIdToken (requires no IAM / works on any project)
-let firebaseProjectId = '';
-try {
-  const cfgPath = path.resolve(__dirname, 'firebase-applet-config.json');
-  if (fs.existsSync(cfgPath)) {
-    const parsed = JSON.parse(fs.readFileSync(cfgPath, 'utf8')) as { projectId?: string };
-    firebaseProjectId = parsed.projectId || '';
+let firebaseProjectId = (process.env.FIREBASE_PROJECT_ID || '').trim();
+if (!firebaseProjectId) {
+  try {
+    const candidatePaths = [
+      path.resolve(__dirname, 'firebase-applet-config.json'),
+      path.resolve(process.cwd(), 'firebase-applet-config.json'),
+    ];
+    for (const cfgPath of candidatePaths) {
+      if (fs.existsSync(cfgPath)) {
+        const parsed = JSON.parse(fs.readFileSync(cfgPath, 'utf8')) as { projectId?: string };
+        if (parsed.projectId) {
+          firebaseProjectId = parsed.projectId;
+          break;
+        }
+      }
+    }
+  } catch (err) {
+    console.error('Could not read firebase-applet-config.json:', err);
   }
-} catch (err) {
-  console.error('Could not read firebase-applet-config.json:', err);
 }
 
 const adminApp = firebaseProjectId
@@ -590,15 +600,15 @@ app.post('/api/chat', async (req: Request, res: Response) => {
   }
 });
 
+// Return JSON 404 for unknown API paths instead of falling through to index.html
+app.all('/api/*', (_req: Request, res: Response) => {
+  res.status(404).json({ error: 'API endpoint not found.' });
+});
+
 async function startServer() {
   const port = Number(process.env.PORT) || 3000;
   const distDir = path.resolve(__dirname, 'dist');
   const isProd = process.env.NODE_ENV === 'production' && fs.existsSync(distDir);
-
-  // Return JSON 404 for unknown API paths instead of falling through to index.html
-  app.all('/api/*', (_req: Request, res: Response) => {
-    res.status(404).json({ error: 'API endpoint not found.' });
-  });
 
   if (isProd) {
     const indexPath = path.join(distDir, 'index.html');
@@ -663,7 +673,11 @@ async function startServer() {
   });
 }
 
-startServer().catch((err) => {
-  console.error('Failed to start server:', err);
-  process.exit(1);
-});
+export default app;
+
+if (!process.env.VERCEL) {
+  startServer().catch((err) => {
+    console.error('Failed to start server:', err);
+    process.exit(1);
+  });
+}
